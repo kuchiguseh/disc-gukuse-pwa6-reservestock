@@ -1,0 +1,2444 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>DiSC口ぐせ診断 | MBWコンサルティング</title>
+<style>
+:root {
+  --c-primary: #5B8DEF;
+  --c-primary-deep: #1F4FAF;
+  --c-primary-bg: #E8F0FE;
+  --c-accent: #FF9F6B;
+  --c-accent-deep: #E8845C;
+  --c-accent-bg: #FFF1E8;
+  --c-text: #1A2A3A;
+  --c-text-sub: #2C3E50;
+  --c-bg: #FBFCFE;
+  --c-card: #FFFFFF;
+  --c-border: #C8D2DC;
+  --c-success: #1A5A1A;
+  --c-warn: #D4A82B;
+  --c-danger: #A52828;
+  --shadow-sm: 0 2px 8px rgba(91,141,239,0.10);
+  --shadow-md: 0 4px 16px rgba(91,141,239,0.16);
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+html, body { height: 100%; }
+body {
+  font-family: "Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;
+  background: linear-gradient(180deg, #FFEEDD 0%, #FFF5E8 100%);
+  background-attachment: fixed;
+  color: #0A1520 !important;
+  line-height: 1.8;
+  font-size: 16px;
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+#screen-result, #screen-result * { color: #1A2A3A; }
+#screen-result .report-header, #screen-result .report-header *,
+#screen-result .report-card-header, #screen-result .report-card-header * { color: #FFFFFF !important; }
+#screen-result .report-type-label { color: #2962FF !important; }
+#screen-result .report-type-name .type-code { color: #2962FF !important; }
+#screen-result .report-tag { color: #A52828 !important; }
+#screen-result .report-tag:nth-child(2) { color: #8B5E0F !important; }
+#screen-result .report-tag:nth-child(3) { color: #1A5A1A !important; }
+#screen-result .report-prescription-arrow,
+#screen-result .report-script-label,
+#screen-result .report-script-arrow,
+#screen-result .report-worry-label { color: #2962FF !important; }
+#screen-result .disc-overview-card[data-type="D"] .disc-overview-card-title { color: #A52828 !important; }
+#screen-result .disc-overview-card[data-type="i"] .disc-overview-card-title { color: #8B5E0F !important; }
+#screen-result .disc-overview-card[data-type="S"] .disc-overview-card-title { color: #1A5A1A !important; }
+#screen-result .disc-overview-card[data-type="C"] .disc-overview-card-title { color: #1F4FAF !important; }
+#screen-result .instructor-info .label { color: #A52828 !important; }
+#screen-result .report-tiebreak-badge { color: #4A2F7A !important; }
+#screen-result .report-tiebreak-badge strong { color: #4A2F7A !important; }
+#screen-result .instructor-qr-button { color: #FFFFFF !important; }
+button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, select, textarea { font: inherit; color: inherit; }
+.app {
+  max-width: 640px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: 20px 16px 40px;
+  display: flex;
+  flex-direction: column;
+}
+.screen { display: none; flex: 1; flex-direction: column; }
+.screen.active { display: flex; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.app-header {
+  text-align: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #C8D2DC;
+}
+.app-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #5B8DEF;
+  letter-spacing: 0.04em;
+}
+.app-subtitle {
+  font-size: 13px;
+  color: #2C3E50;
+  margin-top: 4px;
+}
+.card {
+  background: #FFFFFF;
+  border-radius: 14px;
+  padding: 24px 20px;
+  box-shadow: 0 2px 8px rgba(91,141,239,0.10);
+  border: 1px solid #C8D2DC;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 18px 24px;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  transition: all 0.2s ease;
+  min-height: 56px;
+}
+.btn-primary {
+  background: #5B8DEF;
+  color: white;
+  box-shadow: 0 4px 16px rgba(91,141,239,0.16);
+}
+.btn-primary:hover { background: #1F4FAF; transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+.btn-accent { background: #FF9F6B; color: white; box-shadow: 0 4px 16px rgba(91,141,239,0.16); }
+.btn-accent:hover { background: #E8845C; transform: translateY(-1px); }
+.btn-ghost {
+  background: transparent;
+  color: #5B8DEF;
+  border: 1px solid #5B8DEF;
+}
+.btn-ghost:hover { background: #E8F0FE; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+.start-hero {
+  text-align: center;
+  padding: 32px 20px;
+  background: linear-gradient(135deg, #E8F0FE 0%, #FFF1E8 100%);
+  border-radius: 14px;
+  margin-bottom: 20px;
+}
+.start-hero-emoji { font-size: 56px; margin-bottom: 12px; }
+.start-hero-stars {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  letter-spacing: 0.3em;
+}
+.start-hero-stars span {
+  color: #FF9F6B;
+  opacity: 0.7;
+  animation: starTwinkle 2.4s ease-in-out infinite;
+}
+.start-hero-stars span:nth-child(2) {
+  font-size: 20px;
+  color: #5B8DEF;
+  opacity: 0.85;
+  animation-delay: 0.6s;
+}
+.start-hero-stars span:nth-child(3) { animation-delay: 1.2s; }
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.4; transform: scale(0.95); }
+  50% { opacity: 0.9; transform: scale(1.05); }
+}
+.start-hero-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: #1A2A3A;
+  margin-bottom: 12px;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+}
+.start-hero-text {
+  font-size: 15px;
+  color: #2C3E50;
+  margin-bottom: 0;
+  line-height: 1.7;
+}
+.start-features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 24px 0;
+}
+.start-feature {
+  text-align: center;
+  padding: 18px 8px;
+  background: #FFFFFF;
+  border-radius: 8px;
+  border: 1px solid #C8D2DC;
+}
+.start-feature-icon { font-size: 24px; margin-bottom: 6px; }
+.start-feature-text { font-size: 12px; color: #2C3E50; line-height: 1.5; }
+.start-feature-text strong { display: block; color: #5B8DEF; font-size: 15px; margin-bottom: 2px; }
+.start-description {
+  background: #FFFFFF;
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 20px;
+  border: 1px solid #C8D2DC;
+}
+.start-description h3 {
+  font-size: 16px;
+  color: #5B8DEF;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.start-description h3::before { content: "📝"; }
+.start-description p {
+  font-size: 15px;
+  color: #1A2A3A;
+  margin-bottom: 10px;
+  line-height: 1.7;
+}
+.start-description p:last-child { margin-bottom: 0; }
+.profile-intro {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.profile-intro h2 {
+  font-size: 22px;
+  color: #5B8DEF;
+  margin-bottom: 10px;
+  letter-spacing: 0.03em;
+}
+.profile-intro p { font-size: 14px; color: #2C3E50; line-height: 1.7; }
+.form-group { margin-bottom: 22px; }
+.form-label {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1A2A3A;
+  margin-bottom: 10px;
+}
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  padding: 16px 18px;
+  border: 2px solid #C8D2DC;
+  border-radius: 8px;
+  background: #FFFFFF;
+  font-size: 17px;
+  color: #1A2A3A;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  outline: none;
+  border-color: #5B8DEF;
+  box-shadow: 0 0 0 3px #E8F0FE;
+}
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+}
+.form-actions .btn-ghost { flex: 0 0 32%; }
+.form-actions .btn-primary { flex: 1; }
+.q-progress { margin-bottom: 24px; }
+.q-progress-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: #1A2A3A;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+.q-progress-label strong {
+  color: #5B8DEF;
+  font-size: 16px;
+  font-weight: 700;
+}
+.q-progress-bar {
+  width: 100%;
+  height: 8px;
+  background: #C8D2DC;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.q-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #5B8DEF 0%, #FF9F6B 100%);
+  border-radius: 4px;
+  transition: width 0.4s ease;
+  width: 10%;
+}
+.q-card {
+  background: #FFFFFF;
+  border-radius: 14px;
+  padding: 28px 22px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(91,141,239,0.10);
+  border: 1px solid #C8D2DC;
+}
+.q-text {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1A2A3A;
+  margin-bottom: 26px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+}
+.q-options { display: flex; flex-direction: column; gap: 12px; }
+.q-option {
+  display: block;
+  width: 100%;
+  padding: 18px 20px;
+  background: #FFFFFF;
+  border: 2px solid #C8D2DC;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #1A2A3A;
+  transition: all 0.2s ease;
+  min-height: 60px;
+}
+/* タイプとは無関係に、表示順で色を割り当て(質問ごとにシャッフル) */
+.q-option[data-color="0"] {
+  background: #FFEDD5;
+  border-color: #FBC183;
+}
+.q-option[data-color="1"] {
+  background: #FEF3C7;
+  border-color: #F5D680;
+}
+.q-option[data-color="2"] {
+  background: #D1FAE5;
+  border-color: #86E0B5;
+}
+.q-option[data-color="3"] {
+  background: #DBEAFE;
+  border-color: #93BEEF;
+}
+.q-option:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  filter: brightness(0.98);
+}
+.q-option.selected {
+  filter: brightness(0.95);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  border-width: 2.5px;
+}
+.q-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+.q-actions .btn-ghost { flex: 0 0 32%; }
+.q-actions .btn-primary { flex: 1; }
+.result-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #C8D2DC;
+}
+.app-footer {
+  text-align: center;
+  font-size: 12px;
+  color: #2C3E50;
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid #C8D2DC;
+  line-height: 1.7;
+}
+/* ===== 新スタート画面デザイン ===== */
+#screen-start { padding-top: 40px; }
+.start-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 2px solid #FFD9B0;
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #E8845C;
+  margin: 0 auto 28px;
+  box-shadow: 0 2px 8px rgba(232, 132, 92, 0.10);
+}
+.start-badge-icon { font-size: 16px; }
+.start-headline {
+  text-align: center;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  color: #1A2A3A;
+  margin-bottom: 22px;
+}
+.start-headline .accent {
+  color: #F08020;
+  display: inline-block;
+}
+.start-subtext {
+  text-align: center;
+  font-size: 15px;
+  color: #2C3E50;
+  line-height: 1.8;
+  margin-bottom: 38px;
+  padding: 0 8px;
+}
+.start-cta {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  background: linear-gradient(180deg, #FF9F3C 0%, #F08020 100%);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 999px;
+  padding: 22px 28px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(240, 128, 32, 0.32);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.start-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(240, 128, 32, 0.38);
+}
+.start-cta:active { transform: translateY(0); }
+.start-meta {
+  text-align: center;
+  font-size: 14px;
+  color: #1A2A3A;
+  font-weight: 600;
+  margin-top: 20px;
+}
+.start-copy {
+  text-align: center;
+  font-size: 12px;
+  color: #2C3E50;
+  margin-top: 28px;
+  letter-spacing: 0.04em;
+}
+.start-center-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  text-align: center;
+}
+/* ===== 新プロフィール画面デザイン ===== */
+.profile-card {
+  background: #FFFFFF;
+  border-radius: 20px;
+  padding: 38px 28px 28px;
+  box-shadow: 0 8px 32px rgba(232, 132, 92, 0.10);
+  border: 1px solid rgba(255, 217, 176, 0.5);
+  position: relative;
+}
+.profile-card-icon {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  font-size: 38px;
+  line-height: 1;
+}
+.profile-card-icon::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 4px;
+  width: 3px;
+  height: 36px;
+  background: #F08020;
+  border-radius: 2px;
+}
+.profile-card .profile-intro h2 {
+  font-size: 22px;
+  color: #1A2A3A;
+  margin-bottom: 8px;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+.profile-card .profile-intro p {
+  font-size: 14px;
+  color: #2C3E50;
+  line-height: 1.7;
+}
+.profile-card .form-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1A2A3A;
+  margin-bottom: 8px;
+}
+.profile-card .form-input,
+.profile-card .form-select {
+  border: 1.5px solid #E0E5EA;
+  background: #FFFFFF;
+  font-weight: 500;
+}
+.profile-card .form-input:focus,
+.profile-card .form-select:focus {
+  border-color: #F08020;
+  box-shadow: 0 0 0 3px rgba(240, 128, 32, 0.12);
+}
+.profile-cta {
+  display: block;
+  width: 100%;
+  background: linear-gradient(180deg, #FF9F3C 0%, #F08020 100%);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 999px;
+  padding: 20px 28px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(240, 128, 32, 0.30);
+  margin-top: 28px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.profile-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(240, 128, 32, 0.36);
+}
+.profile-cta:active { transform: translateY(0); }
+/* ===== 答え方ガイド画面 ===== */
+.guide-wrap {
+  text-align: center;
+  padding: 40px 8px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.guide-flower {
+  font-size: 48px;
+  margin-bottom: 18px;
+  line-height: 1;
+}
+.guide-headline {
+  font-size: 26px;
+  font-weight: 800;
+  color: #0A1520;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+  margin-bottom: 28px;
+}
+.guide-card {
+  background: #FFFFFF;
+  border-radius: 16px;
+  padding: 22px 22px;
+  text-align: left;
+  margin-bottom: 28px;
+  box-shadow: 0 4px 18px rgba(232, 132, 92, 0.10);
+}
+.guide-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.guide-row:last-child { margin-bottom: 0; }
+.guide-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  background: #FFF1E8;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.guide-text {
+  font-size: 15px;
+  color: #0A1520;
+  line-height: 1.75;
+  font-weight: 500;
+  padding-top: 6px;
+}
+.guide-text strong {
+  font-weight: 700;
+  color: #0A1520;
+}
+@media (max-width: 380px) {
+  .start-features { gap: 6px; }
+  .start-feature { padding: 14px 4px; }
+  .start-feature-text { font-size: 11px; }
+  .start-feature-text strong { font-size: 14px; }
+  .q-text { font-size: 18px; }
+  .q-option { font-size: 16px; padding: 16px 16px; }
+}
+.print-only { display: none; }
+/* ===== 印刷時のヘッダー・フッターを消す ===== */
+@page {
+  margin: 6mm 6mm 6mm 6mm;
+  size: A4;
+}
+@media print {
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+    font-size: 11px !important;
+    color: #0A1520 !important;
+  }
+  .app-header,
+  .result-actions,
+  #screen-start,
+  #screen-profile,
+  #screen-question { display: none !important; }
+  #screen-result { display: block !important; }
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  /* 印刷時に全文字を濃く・太く */
+  #screen-result, #screen-result * {
+    color: #0A1520 !important;
+    font-weight: 600 !important;
+  }
+  /* 白文字は白のまま維持 */
+  #screen-result .report-header,
+  #screen-result .report-header *,
+  #screen-result .report-card-header,
+  #screen-result .report-card-header *,
+  #screen-result .instructor-qr-button {
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+  }
+  /* 色付きラベルは濃いめの実色を維持 */
+  #screen-result .report-type-label,
+  #screen-result .report-type-name .type-code,
+  #screen-result .report-prescription-arrow,
+  #screen-result .report-script-label,
+  #screen-result .report-script-arrow,
+  #screen-result .report-worry-label { color: #1A5A1A !important; }
+  #screen-result .report-tag { color: #A52828 !important; font-weight: 700 !important; }
+  #screen-result .report-tag:nth-child(2) { color: #8B5E0F !important; }
+  #screen-result .report-tag:nth-child(3) { color: #1A5A1A !important; }
+  #screen-result .disc-overview-card[data-type="D"] .disc-overview-card-title { color: #A52828 !important; }
+  #screen-result .disc-overview-card[data-type="i"] .disc-overview-card-title { color: #8B5E0F !important; }
+  #screen-result .disc-overview-card[data-type="S"] .disc-overview-card-title { color: #1A5A1A !important; }
+  #screen-result .disc-overview-card[data-type="C"] .disc-overview-card-title { color: #1F4FAF !important; }
+  #screen-result .instructor-info .label { color: #A52828 !important; }
+  #screen-result .report-tiebreak-badge { color: #4A2F7A !important; font-weight: 700 !important; }
+  #screen-result .report-tiebreak-badge strong { color: #2A1B4A !important; }
+  /* ===== 印刷時のコンパクト化 ===== */
+  .app {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  #screen-result.report-mode {
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+  /* ヘッダーを薄く */
+  .report-header {
+    padding: 10px 16px !important;
+    margin: 0 0 8px 0 !important;
+    border-radius: 8px !important;
+  }
+  .report-header-left h1 { font-size: 15px !important; margin-bottom: 1px !important; }
+  .report-header-left p { font-size: 10px !important; }
+  .report-header-right .date { font-size: 9px !important; }
+  .report-header-right .name { font-size: 12px !important; }
+  /* タイプカード */
+  .report-type-card {
+    padding: 10px 14px !important;
+    margin-bottom: 6px !important;
+  }
+  .report-type-label {
+    padding: 2px 8px !important;
+    font-size: 10px !important;
+    margin-bottom: 4px !important;
+  }
+  .report-type-name {
+    font-size: 15px !important;
+    margin-bottom: 4px !important;
+  }
+  .report-type-name .type-code { font-size: 12px !important; }
+  .report-catchcopy { font-size: 11px !important; line-height: 1.5 !important; }
+  .report-tiebreak-badge {
+    padding: 6px 10px !important;
+    font-size: 10px !important;
+    margin-top: 6px !important;
+    line-height: 1.4 !important;
+  }
+  /* 全カードのスペース圧縮 */
+  .report-card {
+    margin-bottom: 6px !important;
+    page-break-inside: avoid;
+  }
+  .report-card-header {
+    padding: 5px 12px !important;
+    font-size: 11px !important;
+  }
+  .report-card-body {
+    padding: 8px 12px !important;
+  }
+  /* スコア表示 */
+  .report-score-row {
+    margin-bottom: 3px !important;
+    font-size: 10px !important;
+    grid-template-columns: 50px 1fr 40px !important;
+  }
+  .report-score-bar-bg { height: 8px !important; }
+  .report-scores { gap: 10px !important; }
+  /* タグ TOP3 */
+  .report-tag {
+    padding: 4px 10px !important;
+    font-size: 11px !important;
+  }
+  .report-tags { gap: 6px !important; }
+  /* 処方箋 */
+  .report-prescription-list { gap: 4px !important; }
+  .report-prescription-from,
+  .report-prescription-to {
+    padding: 5px 10px !important;
+    font-size: 11px !important;
+  }
+  .report-prescription-arrow { font-size: 12px !important; }
+  /* 自分を整える口ぐせ */
+  .report-selfcare-card {
+    padding: 8px 10px 7px !important;
+  }
+  .report-selfcare-phrase {
+    font-size: 12px !important;
+    margin-bottom: 5px !important;
+    line-height: 1.3 !important;
+  }
+  .report-selfcare-scene {
+    font-size: 10px !important;
+    padding-top: 4px !important;
+    line-height: 1.4 !important;
+  }
+  .report-selfcare-grid { gap: 6px !important; }
+  /* 場面別スクリプト */
+  .report-script-section { margin-bottom: 8px !important; }
+  .report-script-label { font-size: 10px !important; margin-bottom: 3px !important; }
+  .report-script-before,
+  .report-script-after {
+    padding: 5px 10px 5px 28px !important;
+    font-size: 10px !important;
+    line-height: 1.4 !important;
+  }
+  .report-script-arrow { font-size: 11px !important; margin: 2px 0 !important; }
+  /* 実践メニュー */
+  .report-practice-item {
+    padding: 3px 0 !important;
+    padding-left: 10px !important;
+    font-size: 11px !important;
+    margin-bottom: 4px !important;
+    line-height: 1.4 !important;
+  }
+  /* 2カラム間隔 */
+  .report-two-col { gap: 8px !important; }
+  /* 悩み処方 */
+  .report-worry-section {
+    padding: 8px 12px !important;
+    margin-bottom: 6px !important;
+  }
+  .report-worry-label { font-size: 11px !important; margin-bottom: 4px !important; }
+  .report-worry-pattern { font-size: 10px !important; margin-bottom: 4px !important; }
+  .report-worry-pattern-text {
+    padding: 7px 10px !important;
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+  }
+  .report-worry-suggestion {
+    padding: 3px 0 3px 10px !important;
+    font-size: 11px !important;
+    margin-bottom: 3px !important;
+  }
+  /* DiSC概要 */
+  .disc-overview-intro { font-size: 10px !important; line-height: 1.5 !important; margin-bottom: 8px !important; }
+  .disc-overview-card { padding: 8px 10px !important; }
+  .disc-overview-card-title { font-size: 11px !important; margin-bottom: 2px !important; }
+  .disc-overview-card-traits { font-size: 10px !important; margin-bottom: 3px !important; }
+  .disc-overview-card-kuchiguse { font-size: 10px !important; line-height: 1.5 !important; }
+  .disc-overview-grid { gap: 6px !important; }
+  /* 講師ブロック */
+  .report-instructor-block {
+    padding: 8px 14px !important;
+    margin-top: 6px !important;
+    gap: 10px !important;
+    grid-template-columns: 60px 1fr 70px !important;
+  }
+  .instructor-avatar { width: 60px !important; height: 60px !important; }
+  .instructor-avatar img { width: 60px !important; height: 60px !important; }
+  .instructor-info { font-size: 10px !important; line-height: 1.4 !important; }
+  .instructor-info .label { font-size: 9px !important; margin-bottom: 1px !important; }
+  .instructor-info .name { font-size: 13px !important; margin-bottom: 1px !important; }
+  .instructor-info .titles { font-size: 10px !important; margin-bottom: 3px !important; }
+  .instructor-info .schedule { font-size: 10px !important; margin-bottom: 2px !important; }
+  .instructor-info .note { font-size: 9px !important; line-height: 1.4 !important; }
+  .instructor-qr canvas, .instructor-qr img, .instructor-qr svg {
+    width: 60px !important; height: 60px !important;
+  }
+  .instructor-qr-label { font-size: 8px !important; margin: 2px 0 !important; }
+  .instructor-qr-button {
+    padding: 2px 8px !important;
+    font-size: 9px !important;
+  }
+  .report-tagline {
+    font-size: 9px !important;
+    margin-top: 8px !important;
+    padding-top: 6px !important;
+  }
+  /* 改ページ制御 */
+  .report-type-card,
+  .report-card,
+  .report-instructor-block { page-break-inside: avoid; }
+}
+#screen-result.report-mode {
+  max-width: 800px;
+  margin: 0 auto;
+}
+.report-header {
+  background: linear-gradient(135deg, #2962FF 0%, #4285F4 100%);
+  color: white;
+  padding: 22px 28px;
+  border-radius: 14px;
+  margin: -8px -8px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.report-header-left h1 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.report-header-left p {
+  font-size: 13px;
+  opacity: 0.95;
+  letter-spacing: 0.04em;
+}
+.report-header-right {
+  text-align: right;
+  font-size: 14px;
+}
+.report-header-right .date {
+  font-size: 12px;
+  opacity: 0.9;
+  margin-bottom: 2px;
+}
+.report-header-right .name {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.report-card {
+  background: #FFFFFF;
+  border: 1px solid #C8D2DC;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.report-card-header {
+  background: linear-gradient(90deg, #2962FF 0%, #4285F4 100%);
+  color: white;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.report-card-header-orange {
+  background: linear-gradient(90deg, #F08020 0%, #FF9F3C 100%) !important;
+}
+/* ===== メインタイプ別のヘッダー色 ===== */
+#screen-result[data-primary="D"] .report-header,
+#screen-result[data-primary="D"] .report-card-header:not(.report-card-header-orange) {
+  background: linear-gradient(90deg, #C44545 0%, #D85959 100%) !important;
+}
+#screen-result[data-primary="D"] .report-type-card {
+  background: #FDECEC !important;
+  border-color: #F4C7C7 !important;
+}
+#screen-result[data-primary="D"] .report-type-label,
+#screen-result[data-primary="D"] .report-type-name .type-code {
+  color: #C44545 !important;
+}
+
+#screen-result[data-primary="i"] .report-header,
+#screen-result[data-primary="i"] .report-card-header:not(.report-card-header-orange) {
+  background: linear-gradient(90deg, #D49A1B 0%, #E8B645 100%) !important;
+}
+#screen-result[data-primary="i"] .report-type-card {
+  background: #FFF6E0 !important;
+  border-color: #F0D788 !important;
+}
+#screen-result[data-primary="i"] .report-type-label,
+#screen-result[data-primary="i"] .report-type-name .type-code {
+  color: #8B5E0F !important;
+}
+
+#screen-result[data-primary="S"] .report-header,
+#screen-result[data-primary="S"] .report-card-header:not(.report-card-header-orange) {
+  background: linear-gradient(90deg, #3D8F4A 0%, #52A560 100%) !important;
+}
+#screen-result[data-primary="S"] .report-type-card {
+  background: #E8F4E8 !important;
+  border-color: #B8DCB8 !important;
+}
+#screen-result[data-primary="S"] .report-type-label,
+#screen-result[data-primary="S"] .report-type-name .type-code {
+  color: #3D8F4A !important;
+}
+
+#screen-result[data-primary="C"] .report-header,
+#screen-result[data-primary="C"] .report-card-header:not(.report-card-header-orange) {
+  background: linear-gradient(90deg, #2962FF 0%, #4285F4 100%) !important;
+}
+#screen-result[data-primary="C"] .report-type-card {
+  background: #E8F0FE !important;
+  border-color: #B8CCEF !important;
+}
+#screen-result[data-primary="C"] .report-type-label,
+#screen-result[data-primary="C"] .report-type-name .type-code {
+  color: #1F4FAF !important;
+}
+.report-card-body { padding: 16px 18px; }
+.report-type-card {
+  background: #F0F9F4;
+  border: 1px solid #C8E6D5;
+  border-radius: 14px;
+  padding: 18px 22px;
+  margin-bottom: 14px;
+}
+.report-type-label {
+  display: inline-block;
+  font-size: 12px;
+  color: #2962FF;
+  background: white;
+  padding: 3px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.report-type-name {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1A2A3A;
+  margin-bottom: 10px;
+}
+.report-type-name .type-code {
+  font-size: 16px;
+  color: #2962FF;
+  margin-left: 8px;
+  letter-spacing: 0.05em;
+}
+.report-catchcopy {
+  font-size: 14px;
+  color: #1A2A3A;
+  line-height: 1.7;
+  margin-bottom: 0;
+}
+.report-tiebreak-badge {
+  background: #F4ECFF;
+  border: 1.5px solid #B89AE5;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: #4A2F7A;
+  line-height: 1.6;
+}
+.report-tiebreak-badge strong { color: #4A2F7A; }
+.report-scores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+@media (max-width: 600px) {
+  .report-scores { grid-template-columns: 1fr; }
+}
+.report-score-list { padding: 0; margin: 0; list-style: none; }
+.report-score-row {
+  display: grid;
+  grid-template-columns: 70px 1fr 50px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.report-score-row:last-child { margin-bottom: 0; }
+.report-score-label { font-weight: 600; }
+.report-score-bar-bg {
+  background: #EEF1F4;
+  border-radius: 999px;
+  height: 12px;
+  overflow: hidden;
+}
+.report-score-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+.report-score-bar-fill[data-type="D"] { background: #E07A7A; }
+.report-score-bar-fill[data-type="i"] { background: #E8B645; }
+.report-score-bar-fill[data-type="S"] { background: #1A5A1A; }
+.report-score-bar-fill[data-type="C"] { background: #5B8DEF; }
+.report-score-value { text-align: right; font-weight: 700; }
+.report-score-value .check {
+  color: #2962FF;
+  font-size: 11px;
+  margin-left: 2px;
+}
+.report-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.report-tag {
+  background: #FDECEC;
+  color: #A52828;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.report-tag:nth-child(2) { background: #FFF6E0; color: #8B5E0F; }
+.report-tag:nth-child(3) { background: #E8F4E8; color: #1A5A1A; }
+.report-prescription-list {
+  display: grid;
+  gap: 10px;
+}
+.report-prescription-row {
+  display: grid;
+  grid-template-columns: 1fr 30px 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.report-prescription-from {
+  background: #F4F4F8;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #1A2A3A;
+}
+.report-prescription-arrow {
+  text-align: center;
+  color: #2962FF;
+  font-weight: 700;
+  font-size: 16px;
+}
+.report-prescription-to {
+  background: #E8F4E8;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #1A2A3A;
+  font-weight: 600;
+}
+.report-selfcare-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .report-selfcare-grid { grid-template-columns: 1fr; }
+}
+.report-selfcare-card {
+  border-radius: 10px;
+  padding: 14px 14px 12px;
+  text-align: center;
+  border: 2px solid;
+}
+.report-selfcare-card:nth-child(1) {
+  background: #FFF1E8;
+  border-color: #FFB57A;
+}
+.report-selfcare-card:nth-child(2) {
+  background: #FFFAE5;
+  border-color: #E8C46B;
+}
+.report-selfcare-card:nth-child(3) {
+  background: #E8F4F8;
+  border-color: #7BC1D6;
+}
+.report-selfcare-phrase {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1A2A3A;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+.report-selfcare-scene {
+  font-size: 13px;
+  color: #1A2A3A;
+  font-weight: 700;
+  line-height: 1.5;
+  border-top: 1px solid rgba(0,0,0,0.12);
+  padding-top: 8px;
+}
+.report-selfcare-scene::before {
+  content: "📍";
+  margin-right: 4px;
+}
+.report-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 600px) {
+  .report-two-col { grid-template-columns: 1fr; }
+}
+.report-script-section { margin-bottom: 18px; }
+.report-script-section:last-child { margin-bottom: 0; }
+.report-script-label {
+  font-size: 13px;
+  color: #2962FF;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.report-script-before {
+  font-size: 14px;
+  color: #1A2A3A;
+  background: #FDECEC;
+  padding: 10px 14px 10px 38px;
+  border-radius: 6px;
+  margin-bottom: 4px;
+  font-weight: 600;
+  position: relative;
+  line-height: 1.5;
+}
+.report-script-before::before {
+  content: "✖";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #A52828;
+  font-size: 16px;
+  font-weight: 700;
+}
+.report-script-arrow {
+  text-align: center;
+  color: #2962FF;
+  font-size: 16px;
+  margin: 4px 0;
+}
+.report-script-after {
+  font-size: 15px;
+  color: #1A2A3A;
+  background: #E8F4E8;
+  padding: 10px 14px 10px 38px;
+  border-radius: 6px;
+  font-weight: 700;
+  position: relative;
+  line-height: 1.5;
+}
+.report-script-after::before {
+  content: "〇";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #2962FF;
+  font-size: 16px;
+  font-weight: 700;
+}
+.report-practice-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.report-practice-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1A2A3A;
+  line-height: 1.6;
+  border-left: 3px solid #2962FF;
+  padding-left: 14px;
+  margin-bottom: 8px;
+}
+.report-practice-item:last-child { margin-bottom: 0; }
+.report-worry-section {
+  background: #F0F9F4;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+.report-worry-label {
+  font-size: 14px;
+  color: #2962FF;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.report-worry-pattern {
+  font-size: 13px;
+  color: #1A2A3A;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.report-worry-pattern-text {
+  font-size: 15px;
+  color: #1A2A3A;
+  background: white;
+  padding: 12px 14px;
+  border-radius: 6px;
+  line-height: 1.6;
+  font-weight: 700;
+}
+.report-worry-suggestions { margin-top: 12px; }
+.report-worry-suggestion {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1A2A3A;
+  border-left: 3px solid #2962FF;
+  padding-left: 12px;
+  margin-bottom: 4px;
+}
+.disc-overview-intro {
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 14px;
+  color: #1A2A3A;
+}
+.disc-overview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .disc-overview-grid { grid-template-columns: 1fr; }
+}
+.disc-overview-card {
+  border: 1.5px solid;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.disc-overview-card[data-type="D"] { border-color: #E07A7A; background: #FDECEC; }
+.disc-overview-card[data-type="i"] { border-color: #E8B645; background: #FFF6E0; }
+.disc-overview-card[data-type="S"] { border-color: #1A5A1A; background: #E8F4E8; }
+.disc-overview-card[data-type="C"] { border-color: #5B8DEF; background: #E8F0FE; }
+.disc-overview-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.disc-overview-card[data-type="D"] .disc-overview-card-title { color: #A52828; }
+.disc-overview-card[data-type="i"] .disc-overview-card-title { color: #8B5E0F; }
+.disc-overview-card[data-type="S"] .disc-overview-card-title { color: #1A5A1A; }
+.disc-overview-card[data-type="C"] .disc-overview-card-title { color: #1F4FAF; }
+.disc-overview-card-traits {
+  font-size: 13px;
+  color: #1A2A3A;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.disc-overview-card-kuchiguse {
+  font-size: 13px;
+  color: #1A2A3A;
+  font-weight: 600;
+  line-height: 1.7;
+}
+.disc-overview-card-kuchiguse div { margin-bottom: 2px; }
+.report-instructor-block {
+  background: linear-gradient(135deg, #FFF1E8 0%, #FEFBF6 100%);
+  border-radius: 14px;
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: 80px 1fr 90px;
+  gap: 14px;
+  align-items: center;
+  margin-top: 14px;
+}
+@media (max-width: 600px) {
+  .report-instructor-block {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+}
+.instructor-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  border: 3px solid white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  margin: 0 auto;
+  overflow: hidden;
+}
+.instructor-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.instructor-info {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.instructor-info .label {
+  font-size: 11px;
+  color: #A52828;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.instructor-info .name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1A2A3A;
+  margin-bottom: 2px;
+}
+.instructor-info .titles {
+  font-size: 12px;
+  color: #2C3E50;
+  margin-bottom: 6px;
+}
+.instructor-info .schedule {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1A2A3A;
+  margin-bottom: 4px;
+}
+.instructor-info .schedule::before { content: "📅 "; }
+.instructor-info .note {
+  font-size: 11px;
+  color: #2C3E50;
+  line-height: 1.5;
+}
+.instructor-qr { text-align: center; }
+.instructor-qr canvas, .instructor-qr img, .instructor-qr svg {
+  width: 80px;
+  height: 80px;
+  background: white;
+  padding: 4px;
+  border-radius: 6px;
+  border: 1px solid #C8D2DC;
+}
+.instructor-qr-label {
+  font-size: 10px;
+  color: #2C3E50;
+  margin: 4px 0 4px;
+}
+.instructor-qr-button {
+  display: inline-block;
+  background: #2962FF;
+  color: white;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+}
+.instructor-qr-button:hover { background: #1F4FAF; }
+.report-tagline {
+  text-align: center;
+  font-size: 12px;
+  color: #2C3E50;
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid #C8D2DC;
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="app-header" id="app-header" style="display:none;">
+    <div class="app-title">DiSC 口ぐせ診断</div>
+    <div class="app-subtitle">あなたの言葉のクセを、やさしく見つける</div>
+  </header>
+
+  <section class="screen active" id="screen-start">
+    <div class="start-center-wrap">
+      <div class="start-badge">
+        <span class="start-badge-icon">🌸</span>
+        <span>DISC別口ぐせ診断</span>
+      </div>
+      <h1 class="start-headline">
+        あなたの<span class="accent">言葉</span>が<br>人生を変える
+      </h1>
+      <p class="start-subtext">
+        10問に答えるだけで、あなたのタイプと<br>"今のあなたに合う言葉"がわかります
+      </p>
+      <button class="start-cta" onclick="goToScreen('profile')">
+        ✨ 診断をはじめる
+      </button>
+      <div class="start-meta">約3分・全10問</div>
+      <div class="start-copy">© MBWC</div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-profile">
+    <div class="profile-card">
+      <div class="profile-card-icon">📋</div>
+      <div class="profile-intro" style="text-align:center;">
+        <h2>はじめに教えてください</h2>
+        <p>より良いアドバイスのために<br>教えていただけると嬉しいです。</p>
+      </div>
+      <div style="margin-top:28px;">
+      <div class="form-group">
+        <label class="form-label" for="profile-name">お名前(ニックネームでもOK)</label>
+        <input type="text" id="profile-name" class="form-input" placeholder="例)山田 花子">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="profile-job">職業</label>
+        <select id="profile-job" class="form-select">
+          <option value="">選択してください</option>
+          <option value="経営者・役員">経営者・役員</option>
+          <option value="管理職">管理職</option>
+          <option value="会社員">会社員</option>
+          <option value="営業職">営業職</option>
+          <option value="事務職">事務職</option>
+          <option value="技術職・エンジニア">技術職・エンジニア</option>
+          <option value="専門職(医療・教育・士業など)">専門職(医療・教育・士業など)</option>
+          <option value="コンサルタント">コンサルタント</option>
+          <option value="個人事業主・フリーランス">個人事業主・フリーランス</option>
+          <option value="主婦・主夫">主婦・主夫</option>
+          <option value="パート・アルバイト">パート・アルバイト</option>
+          <option value="学生">学生</option>
+          <option value="退職後・年金生活">退職後・年金生活</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="profile-age">年齢層</label>
+        <select id="profile-age" class="form-select">
+          <option value="">選択してください</option>
+          <option value="20代">20代</option>
+          <option value="30代">30代</option>
+          <option value="40代">40代</option>
+          <option value="50代">50代</option>
+          <option value="60代以上">60代以上</option>
+          <option value="回答しない">回答しない</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="profile-gender">性別</label>
+        <select id="profile-gender" class="form-select">
+          <option value="">選択してください</option>
+          <option value="女性">女性</option>
+          <option value="男性">男性</option>
+          <option value="その他">その他</option>
+          <option value="回答しない">回答しない</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="profile-pref">お住まいの都道府県</label>
+        <select id="profile-pref" class="form-select">
+          <option value="">選択してください</option>
+          <option value="北海道">北海道</option>
+          <option value="青森県">青森県</option>
+          <option value="岩手県">岩手県</option>
+          <option value="宮城県">宮城県</option>
+          <option value="秋田県">秋田県</option>
+          <option value="山形県">山形県</option>
+          <option value="福島県">福島県</option>
+          <option value="茨城県">茨城県</option>
+          <option value="栃木県">栃木県</option>
+          <option value="群馬県">群馬県</option>
+          <option value="埼玉県">埼玉県</option>
+          <option value="千葉県">千葉県</option>
+          <option value="東京都">東京都</option>
+          <option value="神奈川県">神奈川県</option>
+          <option value="新潟県">新潟県</option>
+          <option value="富山県">富山県</option>
+          <option value="石川県">石川県</option>
+          <option value="福井県">福井県</option>
+          <option value="山梨県">山梨県</option>
+          <option value="長野県">長野県</option>
+          <option value="岐阜県">岐阜県</option>
+          <option value="静岡県">静岡県</option>
+          <option value="愛知県">愛知県</option>
+          <option value="三重県">三重県</option>
+          <option value="滋賀県">滋賀県</option>
+          <option value="京都府">京都府</option>
+          <option value="大阪府">大阪府</option>
+          <option value="兵庫県">兵庫県</option>
+          <option value="奈良県">奈良県</option>
+          <option value="和歌山県">和歌山県</option>
+          <option value="鳥取県">鳥取県</option>
+          <option value="島根県">島根県</option>
+          <option value="岡山県">岡山県</option>
+          <option value="広島県">広島県</option>
+          <option value="山口県">山口県</option>
+          <option value="徳島県">徳島県</option>
+          <option value="香川県">香川県</option>
+          <option value="愛媛県">愛媛県</option>
+          <option value="高知県">高知県</option>
+          <option value="福岡県">福岡県</option>
+          <option value="佐賀県">佐賀県</option>
+          <option value="長崎県">長崎県</option>
+          <option value="熊本県">熊本県</option>
+          <option value="大分県">大分県</option>
+          <option value="宮崎県">宮崎県</option>
+          <option value="鹿児島県">鹿児島県</option>
+          <option value="沖縄県">沖縄県</option>
+          <option value="海外">海外</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="profile-worry">今の一番の悩み</label>
+        <select id="profile-worry" class="form-select">
+          <option value="">選択してください</option>
+          <option value="人間関係がうまくいかない">人間関係がうまくいかない</option>
+          <option value="自分に自信が持てない">自分に自信が持てない</option>
+          <option value="お金・収入の悩み">お金・収入の悩み</option>
+          <option value="感情をうまく伝えられない">感情をうまく伝えられない</option>
+          <option value="やる気が続かない">やる気が続かない</option>
+          <option value="職場・家族との関係">職場・家族との関係</option>
+          <option value="特になし・回答しない">特になし・回答しない</option>
+        </select>
+      </div>
+      <button class="profile-cta" onclick="goToScreen('guide')">診断スタート ✨</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-guide">
+    <div class="guide-wrap">
+      <div class="guide-flower">🌸</div>
+      <h2 class="guide-headline">一番素の自分で<br>答えてください</h2>
+      <div class="guide-card">
+        <div class="guide-row">
+          <div class="guide-icon">💡</div>
+          <div class="guide-text">
+            職場・家庭・友人関係など、<strong>どの場面でもない"素の自分"</strong>を思い浮かべながら答えてください。
+          </div>
+        </div>
+        <div class="guide-row">
+          <div class="guide-icon">⚡</div>
+          <div class="guide-text">
+            時間をかけず、<strong>"正解"を選ぼうとせず</strong>、パッと直感で選んでください。最初に「これかな」と思ったものが正解です。
+          </div>
+        </div>
+      </div>
+      <button class="profile-cta" onclick="startQuestions()">✨ はじめる</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-question">
+    <div class="q-progress">
+      <div class="q-progress-label">
+        <span>質問 <strong id="q-num">1</strong> / 10</span>
+        <span id="q-percent">10%</span>
+      </div>
+      <div class="q-progress-bar">
+        <div class="q-progress-fill" id="q-progress-fill"></div>
+      </div>
+    </div>
+    <div class="q-card">
+      <div class="q-text" id="q-text">質問文がここに表示されます</div>
+      <div class="q-options" id="q-options"></div>
+    </div>
+  </section>
+
+  <section class="screen report-mode" id="screen-result">
+    <div class="report-header">
+      <div class="report-header-left">
+        <h1>口ぐせ診断 パーソナルレポート</h1>
+        <p>DiSC別口ぐせ診断 — あなたの言葉が人生を変える</p>
+      </div>
+      <div class="report-header-right">
+        <div class="date" id="r-date">診断日：</div>
+        <div class="name" id="r-name-header">様</div>
+      </div>
+    </div>
+
+    <div class="report-type-card">
+      <span class="report-type-label">あなたのタイプ</span>
+      <div class="report-type-name">
+        <span id="r-type-name">結果を出す論理派</span>
+        <span class="type-code" id="r-type-code">(C-D)</span>
+      </div>
+      <p class="report-catchcopy" id="r-catchcopy">キャッチコピーがここに入ります</p>
+      <div class="report-tiebreak-badge" id="r-tiebreak-badge" style="display: none;">
+        <strong>✦ 追加質問で決定(1問)</strong><br>
+        10問終了時点で<span id="r-tied-types"></span>が同点でした。<br>
+        追加質問1問の回答により、<strong id="r-tied-result"></strong>に決定しました。
+      </div>
+    </div>
+
+    <div class="report-card">
+      <div class="report-card-header">回答傾向(DiSC選択数)</div>
+      <div class="report-card-body">
+        <div class="report-scores">
+          <ul class="report-score-list" id="r-score-list"></ul>
+          <div id="r-tiebreak-detail" style="display: none;">
+            <div style="font-size:12px; color:#2C3E50; font-weight:700; margin-bottom:8px;">
+              ✦ 追加質問(1問)の結果
+            </div>
+            <ul class="report-score-list" id="r-tiebreak-scores"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="report-card">
+      <div class="report-card-header">あなたがよく使う口ぐせ(TOP3)</div>
+      <div class="report-card-body">
+        <div class="report-tags" id="r-top-kuchiguse"></div>
+      </div>
+    </div>
+
+    <div class="report-card">
+      <div class="report-card-header">口ぐせ処方箋(<span id="r-prescription-title-type"></span>)</div>
+      <div class="report-card-body">
+        <div class="report-prescription-list" id="r-prescription-list"></div>
+      </div>
+    </div>
+
+    <div class="report-card">
+      <div class="report-card-header">自分を整える口ぐせ</div>
+      <div class="report-card-body">
+        <div class="report-selfcare-grid" id="r-selfcare-grid"></div>
+      </div>
+    </div>
+
+    <div class="report-two-col">
+      <div class="report-card">
+        <div class="report-card-header">場面別スクリプト</div>
+        <div class="report-card-body" id="r-scripts-body"></div>
+      </div>
+      <div class="report-card">
+        <div class="report-card-header">今日からの実践メニュー</div>
+        <div class="report-card-body">
+          <ul class="report-practice-list" id="r-practice-list"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="report-card" id="r-worry-card">
+      <div class="report-card-header">🔍 あなたの悩みへの口ぐせ処方</div>
+      <div class="report-card-body">
+        <div class="report-worry-section">
+          <div class="report-worry-label">お悩み：<span id="r-worry-label"></span></div>
+          <div class="report-worry-pattern">あなたのタイプが陥りやすいパターン</div>
+          <div class="report-worry-pattern-text" id="r-worry-pattern"></div>
+          <div class="report-worry-suggestions">
+            <div style="font-size:12px; color:#2C3E50; margin-bottom:6px;">おすすめの口ぐせ</div>
+            <div id="r-worry-suggestions"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="report-card">
+      <div class="report-card-header report-card-header-orange">DiSCとは？</div>
+      <div class="report-card-body">
+        <p class="disc-overview-intro" id="r-disc-intro"></p>
+        <div class="disc-overview-grid" id="r-disc-grid"></div>
+      </div>
+    </div>
+
+    <div class="report-instructor-block">
+      <div class="instructor-avatar">
+        <img src="data:image/jpeg;base64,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" alt="大石ゆうじ" />
+      </div>
+      <div class="instructor-info">
+        <div class="label">講師プロフィール</div>
+        <div class="name">大石ゆうじ</div>
+        <div class="titles" id="r-instructor-titles"></div>
+        <div class="titles" id="r-instructor-location"></div>
+        <div class="schedule" id="r-instructor-schedule"></div>
+        <div class="note" id="r-instructor-note"></div>
+      </div>
+      <div class="instructor-qr">
+        <div id="r-qrcode"></div>
+        <div class="instructor-qr-label">お申込みはこちら</div>
+        <button class="instructor-qr-button" onclick="openApplyUrl()" id="r-apply-button">お申込み</button>
+      </div>
+    </div>
+
+    <div class="report-tagline">
+      口ぐせを変えると、人生が変わる　— DiSC別口ぐせ診断 パーソナルレポート
+    </div>
+
+    <div class="result-actions">
+      <button class="btn btn-accent" onclick="exportPDF()">📄 結果を保存(PDF)</button>
+      <button class="btn btn-ghost" onclick="restart()">もう一度診断する</button>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+// ========== 質問データ ==========
+const QUESTIONS = [
+  { id: 1, question: "「やったことのない新しいこと」を前にしたとき、最初の気持ちは？",
+    options: [
+      { type: "i", text: "誰かと一緒に、楽しくやりたい" },
+      { type: "C", text: "ちゃんと調べて、納得してから始めたい" },
+      { type: "D", text: "面白そう、すぐにやってみたい" },
+      { type: "S", text: "今のままでも十分かな、と感じる" }
+    ]
+  },
+  { id: 2, question: "誰かに何かをお願いするとき、自然と出る言い方は？",
+    options: [
+      { type: "S", text: "「もしよかったら、お願いできますか？」と丁寧に伝える" },
+      { type: "D", text: "「○○までにお願い」とはっきり伝える" },
+      { type: "C", text: "「この手順でやってもらえると助かります」と説明する" },
+      { type: "i", text: "「ねえ、一緒にやらない？楽しそうだよ」と誘う" }
+    ]
+  },
+  { id: 3, question: "何かうまくいかなかったとき、心の中で最初につぶやく言葉は？",
+    options: [
+      { type: "C", text: "「なぜこうなったんだろう」と原因を考える" },
+      { type: "S", text: "「迷惑かけてないかな…」と気になる" },
+      { type: "i", text: "「まあ、なんとかなる！気持ち切り替えよう」" },
+      { type: "D", text: "「次はどうする？すぐ立て直そう」" }
+    ]
+  },
+  { id: 4, question: "ふだんの会話でよく使う言葉は、どれに近いですか？",
+    options: [
+      { type: "i", text: "「楽しそう！」「それ素敵！」" },
+      { type: "D", text: "「決めた！やろう」「今がチャンス」" },
+      { type: "S", text: "「大丈夫？」「いつもありがとう」" },
+      { type: "C", text: "「ちゃんと確認しよう」「段取りが大事」" }
+    ]
+  },
+  { id: 5, question: "ふと口から出る「口ぐせ」、一番近いのはどれ？",
+    options: [
+      { type: "S", text: "「ありがとう」「無理しないでね」系" },
+      { type: "C", text: "「確認しよう」「間違えたくない」系" },
+      { type: "D", text: "「早くやろう」「こうすれば絶対うまくいく」系" },
+      { type: "i", text: "「楽しみだね」「なんとかなる」系" }
+    ]
+  },
+  { id: 6, question: "意見が合わない人が目の前にいるとき、自分はどうする？",
+    options: [
+      { type: "C", text: "事実やデータを元に、冷静に整理して話す" },
+      { type: "D", text: "自分の意見をはっきり伝え、議論をリードする" },
+      { type: "i", text: "明るい雰囲気で場を和ませながら、妥協点を探す" },
+      { type: "S", text: "相手の気持ちに寄り添いながら、丁寧にまとめる" }
+    ]
+  },
+  { id: 7, question: "親しい人から「最近どう？」と聞かれたとき、自然と出る答え方は？",
+    options: [
+      { type: "D", text: "「忙しいけど充実してる。○○に挑戦してるよ」" },
+      { type: "S", text: "「まあまあかな。あなたは？」と相手に聞き返す" },
+      { type: "C", text: "「いくつか課題があるけど、順調に進んでいます」" },
+      { type: "i", text: "「最高！すごいことがあってね～！」と盛り上がる" }
+    ]
+  },
+  { id: 8, question: "ここぞという場面で、自分の中に湧いてくる言葉は？",
+    options: [
+      { type: "S", text: "「みんながいるから大丈夫。一緒に頑張ろう」" },
+      { type: "i", text: "「楽しんだもの勝ち！なんとかなる！」" },
+      { type: "D", text: "「絶対できる。行くぞ！」" },
+      { type: "C", text: "「準備はできてる。落ち着いて確認しよう」" }
+    ]
+  },
+  { id: 9, question: "大切な人が元気をなくしていたら、自分はどうする？",
+    options: [
+      { type: "i", text: "「絶対大丈夫！元気出して！」と明るく励ます" },
+      { type: "D", text: "「次はどうする？一緒に考えよう」と解決策を出す" },
+      { type: "C", text: "「何が原因か整理してみよう」と冷静に分析する" },
+      { type: "S", text: "「話したいことあったら聞くよ」とそっと寄り添う" }
+    ]
+  },
+  { id: 10, question: "あなたが毎日、大切にしていることは？",
+    options: [
+      { type: "C", text: "物事を丁寧に、正確にこなすこと" },
+      { type: "i", text: "人とのつながりや、楽しい時間を味わうこと" },
+      { type: "S", text: "周りの人が笑顔でいられる空間を作ること" },
+      { type: "D", text: "目標に向かって、前に進み続けること" }
+    ]
+  }
+];
+
+function calculateScores(answers) {
+  const scores = { D: 0, i: 0, S: 0, C: 0 };
+  QUESTIONS.forEach(q => {
+    const t = answers[q.id];
+    if (t && scores.hasOwnProperty(t)) scores[t] += 1;
+  });
+  return scores;
+}
+
+const TIE_BREAK_ORDER = ["D", "i", "C", "S"];
+
+function determineType(scores) {
+  const sorted = ["D","i","S","C"].sort((a, b) => {
+    if (scores[b] !== scores[a]) return scores[b] - scores[a];
+    return TIE_BREAK_ORDER.indexOf(a) - TIE_BREAK_ORDER.indexOf(b);
+  });
+  return { primary: sorted[0], secondary: sorted[1], scores, code: `${sorted[0]}-${sorted[1]}` };
+}
+
+// ========== 12型解説 ==========
+const TYPE_DESCRIPTIONS = {
+  "D-i": {
+    name: "突破するリーダー",
+    summary: "決断のスピードと、人を巻き込む明るさを併せ持つタイプ。動きながら道を作っていく力があります。",
+    kuchiguse: ["とにかくやってみよう","細かいことはあとで","なんとかなるって"],
+    replace: ["一回だけ、立ち止まって確認する","周りの様子を、一拍見てから動く","詰めの部分を、先にメモしておく"]
+  },
+  "D-S": {
+    name: "粘り強い実行者",
+    summary: "推進する力と、続けていく力を併せ持つタイプ。決めたことを最後までやり抜く安定感があります。",
+    kuchiguse: ["今までこうやってきたから","変えなくていい","我慢すればいい"],
+    replace: ["一度だけ、別のやり方を試してみる","我慢する前に、一言だけ伝えてみる","新しい意見も、一回聞いてから決める"]
+  },
+  "D-C": {
+    name: "戦略型の推進者",
+    summary: "推進する力と、論理で考える力を併せ持つタイプ。根拠をもって動くため、結果が積み上がりやすい傾向があります。",
+    kuchiguse: ["それ、根拠ある？","普通に考えればわかる","なんでできないの"],
+    replace: ["どう感じている？と、一言聞いてみる","そう考えたんだね、と受けてから返す","できない理由を、一緒に整理してみる"]
+  },
+  "i-D": {
+    name: "巻き込み型のチャレンジャー",
+    summary: "明るさと行動力を併せ持つタイプ。場の空気を動かしながら、新しいことに飛び込んでいく力があります。",
+    kuchiguse: ["やります！やれます！","なんとかなる","あとで考えればいい"],
+    replace: ["今わかる範囲で、答えるね","段取りだけ、先に決めておく","終わるところまでが、ひとつの区切り"]
+  },
+  "i-S": {
+    name: "あたたかいムードメーカー",
+    summary: "明るさと寄り添う力を併せ持つタイプ。人の気持ちを察しながら、場をやわらかくしていく力があります。",
+    kuchiguse: ["どっちでもいいよ","嫌われたくないし","私はいいから"],
+    replace: ["私は〜のほうがいいかな","正直なところを、伝えてみる","自分の希望も、ちゃんと言ってみる"]
+  },
+  "i-C": {
+    name: "考える発信者",
+    summary: "感性と分析する力を併せ持つタイプ。気持ちで届けながら、論理で裏付けていけるバランスがあります。",
+    kuchiguse: ["ちゃんと考えてから言わないと","もっと調べてから出そう","これでいいのかな"],
+    replace: ["60点で、出してみる","今の段階で、一回出してみる","出してから、直していけばいい"]
+  },
+  "S-D": {
+    name: "静かな実行者",
+    summary: "穏やかさの中に、芯の強さを併せ持つタイプ。決めたことをコツコツとやり遂げる安定感があります。",
+    kuchiguse: ["とりあえず引き受けます","私がやっておきます","大丈夫です"],
+    replace: ["少し考えてから、お返事します","今は手一杯なので、相談させてください","正直なところ、少しキツいかもしれません"]
+  },
+  "S-i": {
+    name: "やわらかな調整役",
+    summary: "穏やかさと親しみやすさを併せ持つタイプ。人と人の間に立って、関係をなめらかにしていく力があります。",
+    kuchiguse: ["まあまあ、そう言わずに","波風立てたくないし","みんなが良ければそれで"],
+    replace: ["それは違うと思います、と一回だけ言ってみる","言うべきことは、静かに伝えてみる","私はこう感じています、と主語を立ててみる"]
+  },
+  "S-C": {
+    name: "誠実な堅実派",
+    summary: "穏やかさと丁寧さを併せ持つタイプ。約束を守り、コツコツと積み上げていく信頼感があります。",
+    kuchiguse: ["ちゃんとやらないと","私なんてまだまだ","迷惑かけたくない"],
+    replace: ["ひとまず、やってみる","今のままで、十分やれている","頼ることも、ひとつの仕事"]
+  },
+  "C-D": {
+    name: "結果を出す論理派",
+    summary: "考え抜く力と、前へ進める力を併せ持つタイプ。慎重さと推進力の両方を持ち、ぶれない判断ができる安定感があります。",
+    kuchiguse: ["ちゃんと考えてから","もう少し調べてから","失敗したくない"],
+    replace: ["ひとまず、やってみる","60点で、出してみる","試した分だけ、わかることがある"]
+  },
+  "C-i": {
+    name: "伝える研究者",
+    summary: "深く考える力と、言葉にして届ける力を併せ持つタイプ。専門性と表現力を、両立させていける器用さがあります。",
+    kuchiguse: ["もっとちゃんと伝えないと","誤解されたらどうしよう","完璧じゃないと出せない"],
+    replace: ["今わかっている範囲で、伝えてみる","誤解は、出てから直していけばいい","60点で出してから、磨いていく"]
+  },
+  "C-S": {
+    name: "緻密で誠実な職人",
+    summary: "考える力と、続けていく力を併せ持つタイプ。細部まで手を抜かず、信頼を地道に積み上げていく丁寧さがあります。",
+    kuchiguse: ["ちゃんとやらないと","もっと完璧に","自分はまだまだだ"],
+    replace: ["ひとまず、形にしてみる","今の自分を、一回認めてあげる","完璧より、続けることを大切に"]
+  }
+};
+
+// ========== 12型キャッチコピー ==========
+const TYPE_CATCHCOPY = {
+  "D-i": { title: "突破するリーダーのあなた", catchcopy: "あなたの言葉は風のように人を前へ動かします。その勢いは強さ。たまには立ち止まって、自分にも風を感じてあげよう。" },
+  "D-S": { title: "粘り強い実行者のあなた", catchcopy: "あなたの言葉は太い幹のようにぶれません。その安定感は強さ。たまには枝を伸ばす自由も、自分に許してあげよう。" },
+  "D-C": { title: "戦略型の推進者のあなた", catchcopy: "あなたの言葉は地図のように道を示します。その明晰さは強さ。地図にない景色も、楽しんでみよう。" },
+  "i-D": { title: "巻き込み型のチャレンジャーのあなた", catchcopy: "あなたの言葉は花火のように場を明るくします。その明るさは強さ。打ち上げた後の静けさも、大切にしてみよう。" },
+  "i-S": { title: "あたたかいムードメーカーのあなた", catchcopy: "あなたの言葉は陽だまりのように人を包みます。その温かさは強さ。自分にも同じ温かさを向けよう。" },
+  "i-C": { title: "考える発信者のあなた", catchcopy: "あなたの言葉は宝石のように磨かれています。その丁寧さは強さ。原石のままでも、誰かに届く日があると信じよう。" },
+  "S-D": { title: "静かな実行者のあなた", catchcopy: "あなたの言葉は岩のように動きません。その芯の強さは魅力です。背負いすぎる前に、誰かに頼る勇気も持とう。" },
+  "S-i": { title: "やわらかな調整役のあなた", catchcopy: "あなたの言葉はそよ風のように人と人を結びます。その柔らかさは強さ。自分の風向きも、大切にしてみよう。" },
+  "S-C": { title: "誠実な堅実派のあなた", catchcopy: "あなたの言葉は手紙のように丁寧に届きます。その誠実さは強さ。自分宛にも、ねぎらいの一通を書いてあげよう。" },
+  "C-D": { title: "結果を出す論理派のあなた", catchcopy: "あなたの言葉はコンパスのように的確です。その明晰さは強さ。たまには羅針盤を置いて、感覚で歩く時間も持とう。" },
+  "C-i": { title: "伝える研究者のあなた", catchcopy: "あなたの言葉は本のように深く届きます。その知性は強さ。完璧でない章があっても、十分に伝わっていることを忘れずに。" },
+  "C-S": { title: "緻密で誠実な職人のあなた", catchcopy: "あなたの言葉は美しい工芸品のように整っています。その丁寧さは強さ。少し肩の力を抜くことも、上達のひとつ。" }
+};
+
+// ========== 同点解消用追加質問 ==========
+const TIEBREAK_QUESTIONS = {
+  "D-i": { question: "あなたが場をリードするとき、どちらに近いですか？",
+    options: [
+      { type: "D", text: "目標に向かって、ぐいぐい前へ進める" },
+      { type: "i", text: "みんなを楽しませながら、明るく進める" }
+    ]
+  },
+  "D-S": { question: "あなたが大切にしたいのは、どちらに近いですか？",
+    options: [
+      { type: "D", text: "自分の信念を貫くこと" },
+      { type: "S", text: "周りとの調和を保つこと" }
+    ]
+  },
+  "D-C": { question: "迷ったとき、あなたはどちらの行動を取りやすいですか？",
+    options: [
+      { type: "D", text: "とりあえず動いて、走りながら考える" },
+      { type: "C", text: "立ち止まって、しっかり考えてから動く" }
+    ]
+  },
+  "i-S": { question: "人と関わるとき、あなたはどちらに近いですか？",
+    options: [
+      { type: "i", text: "場を明るく盛り上げて、楽しさを広げたい" },
+      { type: "S", text: "相手の気持ちに寄り添って、そっと支えたい" }
+    ]
+  },
+  "i-C": { question: "何かを伝えるとき、あなたはどちらに近いですか？",
+    options: [
+      { type: "i", text: "気持ちで伝えて、相手の心を動かしたい" },
+      { type: "C", text: "根拠を示して、相手にしっかり納得してもらいたい" }
+    ]
+  },
+  "S-C": { question: "物事を進めるとき、あなたはどちらに近いですか？",
+    options: [
+      { type: "S", text: "周りの人の気持ちを大切にしながら進める" },
+      { type: "C", text: "正確さや手順を大切にしながら進める" }
+    ]
+  }
+};
+
+function detectTie(scores) {
+  const max = Math.max(scores.D, scores.i, scores.S, scores.C);
+  const tied = ["D","i","S","C"].filter(t => scores[t] === max);
+  if (tied.length < 2) return null;
+  const PRIORITY = ["D","i","C","S"];
+  const sorted = tied.sort((a, b) => PRIORITY.indexOf(a) - PRIORITY.indexOf(b));
+  const [a, b] = sorted.slice(0, 2);
+  const ORDER = ["D","i","S","C"];
+  return ORDER.indexOf(a) < ORDER.indexOf(b) ? `${a}-${b}` : `${b}-${a}`;
+}
+
+// ========== 自分を整える口ぐせ + 実践メニュー ==========
+const TYPE_REPORT_PARTS = {
+  "D": {
+    selfCare: [
+      { phrase: "ここまでで、十分", scene: "もっとやらなきゃと自分を急かしたときに" },
+      { phrase: "ゆっくりでも、いい", scene: "焦りで言葉がきつくなりそうなときに" },
+      { phrase: "休むのも、大事", scene: "止まることに罪悪感を覚えたときに" }
+    ],
+    practice: [
+      "朝の3分、何も決めずにコーヒーを飲む時間をつくる",
+      "1日の終わりに「今日できたこと」を一つ書く",
+      "誰かを褒める言葉を、1日1回声に出す"
+    ]
+  },
+  "i": {
+    selfCare: [
+      { phrase: "そのままで、いい", scene: "誰かに合わせすぎて疲れたときに" },
+      { phrase: "私の気持ちも、大切", scene: "本音を言えなかったと感じたときに" },
+      { phrase: "今日もよくやった", scene: "1日の終わりに自分をねぎらいたいときに" }
+    ],
+    practice: [
+      "夜寝る前に「今日の一番楽しかったこと」を書き出す",
+      "週に1回、誰にも会わない自分だけの時間をつくる",
+      "予定を入れる前に「本当に楽しみか」を3秒考える"
+    ]
+  },
+  "S": {
+    selfCare: [
+      { phrase: "だいじょうぶ", scene: "不安が押し寄せてきたときに" },
+      { phrase: "私も、大事", scene: "自分のことが後回しになっていると気づいたときに" },
+      { phrase: "お疲れさま、私", scene: "頑張ってきた自分を認めたいときに" }
+    ],
+    practice: [
+      "感情が揺れた瞬間に「大丈夫」とつぶやく",
+      "「ありがとう日記」を毎晩書く",
+      "自然の中で深呼吸しながら口ぐせを唱える"
+    ]
+  },
+  "C": {
+    selfCare: [
+      { phrase: "それで、いい", scene: "完璧を求めて動けなくなったときに" },
+      { phrase: "もう、十分考えた", scene: "考えすぎて疲れたと感じたときに" },
+      { phrase: "これでよし", scene: "自分に厳しくなりすぎたときに" }
+    ],
+    practice: [
+      "毎朝「今日やることは3つだけ」と紙に書く",
+      "週に1回、感想だけのメモを書く(評価ではなく)",
+      "考え込んだら、5分間だけ歩いてみる"
+    ]
+  }
+};
+
+// ========== 場面別スクリプト ==========
+const TYPE_SCRIPTS = {
+  "D": {
+    consult: { before: "ちょっといい？　時間ある？", after: "5分だけ、意見を聞かせてもらえますか？" },
+    request: { before: "これ、やっといて", after: "○日までにお願いできますか？　助かります" }
+  },
+  "i": {
+    consult: { before: "ねえねえ聞いて〜！　あのね〜", after: "ちょっと相談したいことがあって、聞いてもらえますか？" },
+    request: { before: "なんとかなるよね？お願い〜！", after: "ぜひお願いしたいんです。あなたとならうまくいきそうで" }
+  },
+  "S": {
+    consult: { before: "あの…すみません、お忙しいところ…", after: "ありがとうございます。少しご相談させてください" },
+    request: { before: "迷惑じゃなければ…でも無理しないでください…", after: "お願いできると心強いです。一緒にやれると安心します" }
+  },
+  "C": {
+    consult: { before: "えーと、いくつか確認したい点があって、まず一つ目が…", after: "整理したいことがあって、5分ご意見いただけますか？" },
+    request: { before: "もし可能であれば、お時間あるときで構わないのですが…", after: "この点を確認していただけると助かります。○日までで大丈夫です" }
+  }
+};
+
+// ========== 悩み×タイプ処方 ==========
+const WORRY_PRESCRIPTIONS = {
+  "D": {
+    "人間関係がうまくいかない": { pattern: "「自分が正しい」と前に出てしまい、相手が引いてしまうことがあります", kuchiguse: ["まず、聞こう", "正しさより、つながり"] },
+    "自分に自信が持てない": { pattern: "「もっとやれるはず」と自分を追い込み、達成しても満足できないことがあります", kuchiguse: ["ここまで、来た", "今日もやれた"] },
+    "お金・収入の悩み": { pattern: "勢いで動きすぎて、計画的なお金の管理が後回しになりがちです", kuchiguse: ["数字も、見よう", "焦らない、続ける"] },
+    "感情をうまく伝えられない": { pattern: "結論や事実を先に伝えがちで、気持ちの部分が後回しになることがあります", kuchiguse: ["気持ちから、伝えよう", "気持ちを、言葉にしよう"] },
+    "やる気が続かない": { pattern: "ゴールに早く到達しようと飛ばしすぎて、途中で燃え尽きやすい傾向があります", kuchiguse: ["ゆっくりも、前進", "休むのも、戦略"] },
+    "職場・家族との関係": { pattern: "相手にもスピードや結果を求めがちで、温度差が生まれやすいことがあります", kuchiguse: ["相手のペースで、進めよう", "過程も、楽しむ"] },
+    "特になし・回答しない": { pattern: "推進力の強さの裏側で、自分のメンテナンスを後回しにすることがあります", kuchiguse: ["走って、休んで", "自分も、労ろう"] }
+  },
+  "i": {
+    "人間関係がうまくいかない": { pattern: "嫌われたくない気持ちが強く、本音を言えずに後でモヤモヤすることがあります", kuchiguse: ["正直で、いい", "誠実が、いちばん"] },
+    "自分に自信が持てない": { pattern: "周りの反応で気持ちが揺れやすく、評価で自分を測りがちです", kuchiguse: ["私は、私でいい", "私の声、信じる"] },
+    "お金・収入の悩み": { pattern: "気分で使ってしまい、計画的なお金の管理が苦手な傾向があります", kuchiguse: ["気分で、使わない", "未来の私にも残そう"] },
+    "感情をうまく伝えられない": { pattern: "明るく振る舞いすぎて、本当に伝えたい気持ちが伝わらないことがあります", kuchiguse: ["本音も、出していい", "本音の気持ちを、出そう"] },
+    "やる気が続かない": { pattern: "始まりの楽しさで動き出すぶん、途中で関心が次へ移りやすい傾向があります", kuchiguse: ["最後まで、楽しむ", "コツコツも、私"] },
+    "職場・家族との関係": { pattern: "場の空気を優先しすぎて、自分の希望を言い出せないことがあります", kuchiguse: ["私の希望も、ある", "言って、いい"] },
+    "特になし・回答しない": { pattern: "明るさの裏側で、ひとりの時間が足りなくなりがちです", kuchiguse: ["ひとりも、栄養", "静けさも、いい"] }
+  },
+  "S": {
+    "人間関係がうまくいかない": { pattern: "相手に合わせすぎて、自分の気持ちが置いていかれることがあります", kuchiguse: ["私も、伝えていい", "全員じゃなくていい"] },
+    "自分に自信が持てない": { pattern: "謙遜が強く出すぎて、自分の価値を小さく見積もってしまうことがあります", kuchiguse: ["頑張った、私", "私は支えてきた"] },
+    "お金・収入の悩み": { pattern: "「お金のことを言うのは悪い気がする」と遠慮して、収入が増えにくいことがあります", kuchiguse: ["価値は、伝えていい", "受け取っていい"] },
+    "感情をうまく伝えられない": { pattern: "「言ったら迷惑かも」と飲み込んで、自分の気持ちが伝わりにくいことがあります", kuchiguse: ["言って、いい", "私の言葉も、大事"] },
+    "やる気が続かない": { pattern: "周りのために動きすぎて、自分のやりたいことを見失いがちです", kuchiguse: ["今日は、私のために使おう", "自分の時間を作る"] },
+    "職場・家族との関係": { pattern: "我慢を重ねて、ある日急に限界が来てしまうことがあります", kuchiguse: ["我慢の前に、一言伝えよう", "助けてって言える"] },
+    "特になし・回答しない": { pattern: "穏やかさの裏側で、自分の小さな願いが後回しになりがちです", kuchiguse: ["柔らかな時間を、過ごそう", "ありがとう、私"] }
+  },
+  "C": {
+    "人間関係がうまくいかない": { pattern: "正論が先に出てしまい、相手の感情を受け止める余裕が持ちにくいことがあります", kuchiguse: ["気持ちから、聞く", "共感を、先に届けよう"] },
+    "自分に自信が持てない": { pattern: "「まだ足りない」と自分を測りすぎて、達成感を味わいにくい傾向があります", kuchiguse: ["今のままで、合格", "完璧を求めない"] },
+    "お金・収入の悩み": { pattern: "リスクを避けすぎて、機会を逃してしまうことがあります", kuchiguse: ["まずは、試そう", "失敗も、学び"] },
+    "感情をうまく伝えられない": { pattern: "事実や論理を優先しすぎて、気持ちの言葉が後回しになりがちです", kuchiguse: ["気持ちを、先に伝えよう", "気持ちも、聞こう"] },
+    "やる気が続かない": { pattern: "考える時間が長すぎて、動き出す前にエネルギーを使い切ってしまうことがあります", kuchiguse: ["もう、十分考えた", "60点で、動く"] },
+    "職場・家族との関係": { pattern: "正確さや手順を求めすぎて、相手にプレッシャーを与えてしまうことがあります", kuchiguse: ["相手のやり方も、認めよう", "完璧を求めすぎない"] },
+    "特になし・回答しない": { pattern: "丁寧さの裏側で、感情のガス抜きを後回しにしがちです", kuchiguse: ["紙に、書き出す", "ただ、感じる時間"] }
+  }
+};
+
+// ========== DiSCとは ==========
+const DISC_OVERVIEW = {
+  intro: "DiSC理論は、人の行動パターンを4つのタイプに分類する心理モデルです。あなたの口ぐせには、このタイプ特有の思考パターンが表れています。",
+  types: [
+    { code: "D", name: "主導型", traits: "行動力・決断力・リーダー気質", kuchiguse: ["「早くやろう」", "「こうすれば絶対うまくいく」"] },
+    { code: "i", name: "感化型", traits: "社交的・楽観的・表現力豊か", kuchiguse: ["「楽しみだね！」", "「なんとかなる！」"] },
+    { code: "S", name: "安定型", traits: "協調性・思いやり・穏やか", kuchiguse: ["「大丈夫？」", "「いつもありがとう」"] },
+    { code: "C", name: "慎重型", traits: "分析力・正確さ・こだわり強め", kuchiguse: ["「ちゃんと確認しよう」", "「段取りが大事」"] }
+  ]
+};
+
+// ========== 講師プロフィール ==========
+const INSTRUCTOR_PROFILE = {
+  name: "大石ゆうじ",
+  titleMain: "口ぐせセラピスト",
+  titleSub: "口ぐせ改善コンサルタント",
+  location: "長野県佐久市在住",
+  seminarSchedule: ["オンラインセミナー：毎週水曜日 10:00〜 / 土曜日 10:00〜"],
+  sessionNote: "口ぐせセッション(個別)も是非ご検討ください",
+  applyUrl: "https://www.reservestock.jp/page/event_series/115338",
+  organization: "MBWコンサルティング",
+  tagline: "口ぐせを変えると、人生が変わる"
+};
+
+const GAS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxO4XfwGhNsGDsepdmcAMg_aN4zQd-2COGAn3otWg_-i2HyqR9bD9Ss885tQu7DPwOp/exec";
+
+const typeLabelMap = { "D": "主導型", "i": "感化型", "S": "安定型", "C": "慎重型" };
+
+// ========== アプリ状態 ==========
+const appState = {
+  profile: { name: "", job: "", age: "", gender: "", pref: "", worry: "" },
+  answers: {},
+  shuffledOptions: {},
+  currentQ: 0,
+  result: null,
+  tiebreakDone: false,
+  tiebreakCode: null,
+  tiebreakAnswer: null
+};
+
+// ========== 画面遷移 ==========
+function goToScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  const header = document.getElementById('app-header');
+  if (header) {
+    header.style.display = (name === 'start' || name === 'profile' || name === 'guide') ? 'none' : 'block';
+  }
+  window.scrollTo(0, 0);
+}
+
+// シャッフル用ユーティリティ
+function shuffleArray(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// 質問ごとに選択肢の表示順をシャッフルして保持
+function getShuffledOptions(qId) {
+  if (!appState.shuffledOptions[qId]) {
+    const q = QUESTIONS.find(x => x.id === qId);
+    appState.shuffledOptions[qId] = shuffleArray(q.options);
+  }
+  return appState.shuffledOptions[qId];
+}
+
+function startQuestions() {
+  appState.profile.name   = document.getElementById('profile-name').value.trim();
+  appState.profile.job    = document.getElementById('profile-job').value;
+  appState.profile.age    = document.getElementById('profile-age').value;
+  appState.profile.gender = document.getElementById('profile-gender').value;
+  appState.profile.pref   = document.getElementById('profile-pref').value;
+  appState.profile.worry  = document.getElementById('profile-worry').value;
+  appState.currentQ = 0;
+  appState.answers = {};
+  appState.shuffledOptions = {};
+  renderQuestion();
+  goToScreen('question');
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[appState.currentQ];
+  const num = appState.currentQ + 1;
+  const total = QUESTIONS.length;
+  document.getElementById('q-num').textContent = num;
+  document.getElementById('q-percent').textContent = Math.round(num / total * 100) + "%";
+  document.getElementById('q-progress-fill').style.width = (num / total * 100) + "%";
+  document.getElementById('q-text').textContent = q.question;
+  const optsEl = document.getElementById('q-options');
+  optsEl.innerHTML = "";
+  const shuffled = getShuffledOptions(q.id);
+  shuffled.forEach((opt, displayIdx) => {
+    const btn = document.createElement('button');
+    btn.className = 'q-option';
+    btn.setAttribute('data-color', displayIdx);
+    btn.textContent = opt.text;
+    btn.onclick = () => selectAnswer(q.id, opt.type);
+    optsEl.appendChild(btn);
+  });
+}
+
+function selectAnswer(qId, type) {
+  appState.answers[qId] = type;
+  // 選択された瞬間に視覚フィードバック(0.3秒) → 自動で次の質問へ
+  const btns = document.querySelectorAll('#q-options .q-option');
+  btns.forEach(b => {
+    b.classList.remove('selected');
+    b.disabled = true;
+  });
+  const shuffled = appState.shuffledOptions[qId];
+  shuffled.forEach((opt, i) => {
+    if (opt.type === type) btns[i].classList.add('selected');
+  });
+  setTimeout(() => {
+    if (appState.currentQ < QUESTIONS.length - 1) {
+      appState.currentQ++;
+      renderQuestion();
+    } else {
+      const scores = calculateScores(appState.answers);
+      const tieCode = detectTie(scores);
+      if (tieCode && !appState.tiebreakDone) {
+        showTiebreakQuestion(tieCode);
+      } else {
+        showResult();
+      }
+    }
+  }, 350);
+}
+
+function showTiebreakQuestion(tieCode) {
+  appState.tiebreakCode = tieCode;
+  const q = TIEBREAK_QUESTIONS[tieCode];
+  if (!q) { showResult(); return; }
+  document.getElementById('q-num').textContent = '+1';
+  document.getElementById('q-percent').textContent = '追加質問';
+  document.getElementById('q-progress-fill').style.width = '100%';
+  document.getElementById('q-text').textContent = '✦ あと1問だけ：' + q.question;
+  const optsEl = document.getElementById('q-options');
+  optsEl.innerHTML = "";
+  const shuffled = shuffleArray(q.options);
+  shuffled.forEach((opt, displayIdx) => {
+    const btn = document.createElement('button');
+    btn.className = 'q-option';
+    btn.setAttribute('data-color', displayIdx);
+    btn.textContent = opt.text;
+    btn.onclick = () => {
+      appState.tiebreakAnswer = opt.type;
+      appState.tiebreakDone = true;
+      const btns = document.querySelectorAll('#q-options .q-option');
+      btns.forEach(b => { b.disabled = true; });
+      btn.classList.add('selected');
+      setTimeout(() => showResult(), 350);
+    };
+    optsEl.appendChild(btn);
+  });
+}
+
+function prevQuestion() {
+  // ボタンは削除済み(内部APIとして残置)
+  if (appState.currentQ > 0) {
+    appState.currentQ--;
+    renderQuestion();
+  }
+}
+
+function calculateResult() {
+  const scores = calculateScores(appState.answers);
+  let primary, secondary, code;
+  if (appState.tiebreakDone && appState.tiebreakAnswer) {
+    primary = appState.tiebreakAnswer;
+    const others = ["D","i","S","C"].filter(t => t !== primary);
+    others.sort((a, b) => {
+      if (scores[b] !== scores[a]) return scores[b] - scores[a];
+      const PRIORITY = ["D","i","C","S"];
+      return PRIORITY.indexOf(a) - PRIORITY.indexOf(b);
+    });
+    secondary = others[0];
+    code = `${primary}-${secondary}`;
+  } else {
+    const t = determineType(scores);
+    primary = t.primary; secondary = t.secondary; code = t.code;
+  }
+  return {
+    primary, secondary, code, scores,
+    desc: TYPE_DESCRIPTIONS[code] || null,
+    catchcopy: TYPE_CATCHCOPY[code] || null,
+    tiebreakUsed: !!appState.tiebreakDone,
+    tiebreakCode: appState.tiebreakCode || null,
+    tiebreakAnswer: appState.tiebreakAnswer || null
+  };
+}
+
+function createScoreRow(type, value, isCheck) {
+  const max = 10;
+  const widthPct = Math.min(100, (value / max) * 100);
+  const checkMark = isCheck ? ' <span class="check">✓決定</span>' : '';
+  return `<li class="report-score-row">
+      <span class="report-score-label">${type}タイプ</span>
+      <div class="report-score-bar-bg">
+        <div class="report-score-bar-fill" data-type="${type}" style="width:${widthPct}%"></div>
+      </div>
+      <span class="report-score-value">${value}問${checkMark}</span>
+    </li>`;
+}
+
+function showResult() {
+  const r = calculateResult();
+  appState.result = r;
+  // メインタイプに応じてヘッダー色を切り替え
+  document.getElementById('screen-result').setAttribute('data-primary', r.primary);
+  const today = new Date();
+  const dateStr = `${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`;
+  document.getElementById('r-date').textContent = `診断日：${dateStr}`;
+  const userName = appState.profile.name || "ゲスト";
+  document.getElementById('r-name-header').textContent = `${userName} 様`;
+  document.getElementById('r-type-code').textContent = `(${r.code})`;
+  const catchcopyText = (r.catchcopy && r.catchcopy.catchcopy) || (r.desc && r.desc.summary) || "";
+  document.getElementById('r-catchcopy').textContent = catchcopyText;
+  const titleFromCatch = (r.catchcopy && r.catchcopy.title) || (r.desc ? r.desc.name : "");
+  document.getElementById('r-type-name').textContent = titleFromCatch;
+  const tieBadge = document.getElementById('r-tiebreak-badge');
+  const tieDetail = document.getElementById('r-tiebreak-detail');
+  if (r.tiebreakUsed) {
+    tieBadge.style.display = '';
+    tieDetail.style.display = '';
+    const [a, b] = r.tiebreakCode.split('-');
+    document.getElementById('r-tied-types').textContent = `${a}・${b}`;
+    document.getElementById('r-tied-result').textContent = titleFromCatch;
+    const tbScores = document.getElementById('r-tiebreak-scores');
+    tbScores.innerHTML = '';
+    [a, b].forEach(t => {
+      const isWinner = t === r.primary;
+      tbScores.innerHTML += createScoreRow(t, isWinner ? 1 : 0, isWinner);
+    });
+  } else {
+    tieBadge.style.display = 'none';
+    tieDetail.style.display = 'none';
+  }
+  const scoreList = document.getElementById('r-score-list');
+  scoreList.innerHTML = '';
+  ["D","i","S","C"].forEach(t => {
+    scoreList.innerHTML += createScoreRow(t, r.scores[t], false);
+  });
+  const topKuchiguseEl = document.getElementById('r-top-kuchiguse');
+  const topKuchiguse = (r.desc && r.desc.kuchiguse) ? r.desc.kuchiguse.slice(0, 3) : [];
+  topKuchiguseEl.innerHTML = topKuchiguse.map(k =>
+    `<span class="report-tag">「${k}」</span>`
+  ).join('');
+  document.getElementById('r-prescription-title-type').textContent = `${r.primary}：${typeLabelMap[r.primary]}`;
+  const presList = document.getElementById('r-prescription-list');
+  if (r.desc && r.desc.kuchiguse && r.desc.replace) {
+    presList.innerHTML = r.desc.kuchiguse.map((k, i) => `
+      <div class="report-prescription-row">
+        <div class="report-prescription-from">「${k}」</div>
+        <div class="report-prescription-arrow">→</div>
+        <div class="report-prescription-to">「${r.desc.replace[i]}」</div>
+      </div>`).join('');
+  }
+  const selfCareData = TYPE_REPORT_PARTS[r.primary] || TYPE_REPORT_PARTS.S;
+  const selfCareGrid = document.getElementById('r-selfcare-grid');
+  selfCareGrid.innerHTML = selfCareData.selfCare.map(s => `
+    <div class="report-selfcare-card">
+      <div class="report-selfcare-phrase">${s.phrase}</div>
+      <div class="report-selfcare-scene">${s.scene}</div>
+    </div>`).join('');
+  const scriptsData = TYPE_SCRIPTS[r.primary] || TYPE_SCRIPTS.S;
+  document.getElementById('r-scripts-body').innerHTML = `
+    <div class="report-script-section">
+      <div class="report-script-label">【相談】</div>
+      <div class="report-script-before">${scriptsData.consult.before}</div>
+      <div class="report-script-arrow">↓</div>
+      <div class="report-script-after">${scriptsData.consult.after}</div>
+    </div>
+    <div class="report-script-section">
+      <div class="report-script-label">【お願い】</div>
+      <div class="report-script-before">${scriptsData.request.before}</div>
+      <div class="report-script-arrow">↓</div>
+      <div class="report-script-after">${scriptsData.request.after}</div>
+    </div>`;
+  const practiceList = document.getElementById('r-practice-list');
+  practiceList.innerHTML = selfCareData.practice.map(p =>
+    `<li class="report-practice-item">${p}</li>`
+  ).join('');
+  const worry = appState.profile.worry || '特になし・回答しない';
+  const worryCard = document.getElementById('r-worry-card');
+  if (WORRY_PRESCRIPTIONS[r.primary] && WORRY_PRESCRIPTIONS[r.primary][worry]) {
+    const wp = WORRY_PRESCRIPTIONS[r.primary][worry];
+    document.getElementById('r-worry-label').textContent = worry;
+    document.getElementById('r-worry-pattern').textContent = wp.pattern;
+    document.getElementById('r-worry-suggestions').innerHTML =
+      wp.kuchiguse.map(k => `<div class="report-worry-suggestion">「${k}」</div>`).join('');
+    worryCard.style.display = '';
+  } else {
+    worryCard.style.display = 'none';
+  }
+  document.getElementById('r-disc-intro').textContent = DISC_OVERVIEW.intro;
+  const discGrid = document.getElementById('r-disc-grid');
+  discGrid.innerHTML = DISC_OVERVIEW.types.map(t => `
+    <div class="disc-overview-card" data-type="${t.code}">
+      <div class="disc-overview-card-title">${t.code}(${t.name})</div>
+      <div class="disc-overview-card-traits">${t.traits}</div>
+      <div class="disc-overview-card-kuchiguse">
+        ${t.kuchiguse.map(k => `<div>・${k}</div>`).join('')}
+      </div>
+    </div>`).join('');
+  const ip = INSTRUCTOR_PROFILE;
+  document.getElementById('r-instructor-titles').textContent = `${ip.titleMain} / ${ip.titleSub}`;
+  document.getElementById('r-instructor-location').textContent = ip.location;
+  document.getElementById('r-instructor-schedule').textContent = ip.seminarSchedule.join(' / ');
+  document.getElementById('r-instructor-note').textContent = ip.sessionNote;
+  generateQRCode(ip.applyUrl);
+  goToScreen('result');
+  sendToSheets(r);
+}
+
+function generateQRCode(url) {
+  const container = document.getElementById('r-qrcode');
+  if (!container) return;
+  container.innerHTML = '';
+  try {
+    if (typeof qrcode === 'function') {
+      const qr = qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+      const svg = qr.createSvgTag({ cellSize: 3, margin: 4, scalable: true });
+      container.innerHTML = svg;
+      const svgEl = container.querySelector('svg');
+      if (svgEl) {
+        svgEl.setAttribute('width', '80');
+        svgEl.setAttribute('height', '80');
+      }
+    } else {
+      container.innerHTML = `<div style="width:80px;height:80px;background:white;border:1px solid #C8D2DC;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#888;text-align:center;line-height:1.3;">QR<br>申込URL<br>右ボタン</div>`;
+    }
+  } catch (e) {
+    container.innerHTML = '<div style="font-size:9px;color:#888;padding:8px;">QR生成失敗</div>';
+  }
+}
+
+function openApplyUrl() {
+  const url = INSTRUCTOR_PROFILE.applyUrl;
+  if (url) window.open(url, '_blank');
+}
+
+function sendToSheets(result) {
+  if (!GAS_WEBHOOK_URL || GAS_WEBHOOK_URL.trim() === "") return;
+  const payload = {
+    name: appState.profile.name, job: appState.profile.job, age: appState.profile.age,
+    gender: appState.profile.gender, pref: appState.profile.pref, worry: appState.profile.worry,
+    scoreD: result.scores.D, scoreI: result.scores.i, scoreS: result.scores.S, scoreC: result.scores.C,
+    primary: result.primary, secondary: result.secondary, code: result.code,
+    typeName: result.desc ? result.desc.name : ""
+  };
+  fetch(GAS_WEBHOOK_URL, {
+    method: "POST", mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  }).then(() => console.log("[GAS] 送信完了"))
+    .catch(err => console.warn("[GAS] 送信エラー:", err));
+}
+
+function exportPDF() {
+  // 確認ダイアログなし - 直接印刷ダイアログを開く
+  setTimeout(() => window.print(), 100);
+}
+function restart() {
+  appState.profile = { name: "", job: "", age: "", gender: "", pref: "", worry: "" };
+  appState.answers = {};
+  appState.shuffledOptions = {};
+  appState.currentQ = 0;
+  appState.result = null;
+  appState.tiebreakDone = false;
+  appState.tiebreakCode = null;
+  appState.tiebreakAnswer = null;
+  document.getElementById('profile-name').value = "";
+  document.getElementById('profile-job').value = "";
+  document.getElementById('profile-age').value = "";
+  document.getElementById('profile-gender').value = "";
+  document.getElementById('profile-pref').value = "";
+  document.getElementById('profile-worry').value = "";
+  goToScreen('start');
+}
+</script>
+
+</body>
+</html>
